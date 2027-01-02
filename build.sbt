@@ -32,15 +32,14 @@ libraryDependencies ++= Seq(
   "ch.qos.logback" % "logback-core" % "1.5.34" % Test
 )
 
-updateOptions := updateOptions.value.withGigahorse(false)
 
 Test / publishArtifact := false
 
 pomIncludeRepository := { _ => false }
 
-licenses := Seq("APL2" -> url("http://www.apache.org/licenses/LICENSE-2.0.txt"))
+licenses := Seq("APL2" -> uri("http://www.apache.org/licenses/LICENSE-2.0.txt"))
 
-homepage := Some(url("https://github.com/sullis/jms-testkit"))
+homepage := Some(uri("https://github.com/sullis/jms-testkit"))
 
 pomExtra := (
   <developers>
