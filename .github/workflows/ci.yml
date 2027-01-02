@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         java: [ '17', '21', '25' ]
@@ -21,28 +21,35 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
-        distribution: 'zulu'
+        distribution: 'temurin'
         java-version: ${{ matrix.java }}
+        cache: 'sbt'
+    - name: Set up sbt
+      uses: sbt/setup-sbt@v1
     - name: Run tests
       run: sbt ++${{ matrix.scala }} clean test
 
   publish:
     name: Publish release
     needs: [build]
+    permissions:
+      contents: write
+      pull-requests: read
     if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: git fetch --unshallow
-        run:  git fetch --unshallow
+        with:
+          fetch-depth: 0
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
-          distribution: 'zulu'
+          distribution: 'temurin'
           java-version: 17
-      - name: Compile
-        run: sbt compile
+          cache: 'sbt'
+      - name: Set up sbt
+        uses: sbt/setup-sbt@v1
       - name: Publish artifacts
         run: sbt ci-release
         env:
@@ -54,8 +61,6 @@ jobs:
         run: |
           version=${GITHUB_REF/refs\/tags\/v/}
           echo "VERSION=$version" >> $GITHUB_ENV
-        env:
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
       - name: Publish release notes
         uses: release-drafter/release-drafter@v7
         with:
