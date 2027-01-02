@@ -51,9 +51,9 @@ class JmsQueueSpec extends AnyWordSpec with Matchers {
       queue.broker.isStarted shouldBe (false)
       queue.broker.isStopped shouldBe (true)
 
-      intercept[JMSException] { connFactory.createQueueConnection }.getMessage should startWith ("Could not create Transport")
-      intercept[JMSException] { qsession.createSender(q) }.getMessage should startWith ("The Session is closed")
-      intercept[JMSException] { sender.send(msg) }.getMessage should startWith ("The producer is closed")
+      intercept[JMSException] { connFactory.createQueueConnection }.getMessage should startWith ("AMQ219007: Cannot connect to server(s)")
+      intercept[JMSException] { qsession.createSender(q) }.getMessage should startWith ("AMQ219019: Session is closed")
+      intercept[JMSException] { sender.send(msg) }.getMessage should startWith ("AMQ219018: Producer is closed")
 
       intercept[IllegalStateException] { queue.toSeq }.getMessage shouldBe "Broker is stopped"
       intercept[IllegalStateException] { queue.toJavaList }.getMessage shouldBe "Broker is stopped"
