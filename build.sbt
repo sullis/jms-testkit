@@ -26,7 +26,7 @@ libraryDependencies ++= Seq(
   "org.apache.activemq" % "activemq-broker"   % activeMqVersion,
   "org.apache.activemq" % "activemq-client"   % activeMqVersion,
   "org.scalatest" %% "scalatest" % "3.2.20" % Test,
-  "org.testng" % "testng" % "7.12.0" % Test,
+  "org.testng" % "testng" % "7.13.0" % Test,
   "com.google.guava" % "guava" % "33.7.2-jre" % Test,
   "ch.qos.logback" % "logback-classic" % "1.5.34" % Test,
   "ch.qos.logback" % "logback-core" % "1.5.34" % Test
