@@ -3,6 +3,7 @@ package jmstestkit
 import java.util.{Collections, UUID}
 
 import javax.jms.{ConnectionFactory, QueueConnectionFactory, TextMessage}
+import org.apache.activemq.artemis.api.core.{QueueConfiguration, RoutingType, SimpleString}
 
 import scala.collection.JavaConverters._
 import scala.util.Try
@@ -11,19 +12,21 @@ class JmsQueue(val broker: JmsBroker) {
 
   val queueName: String = "Queue-" + UUID.randomUUID.toString
 
+  // Create the queue up front so it exists (and is never auto-deleted) before any client uses it
+  broker.service.createQueue(
+    QueueConfiguration.of(queueName)
+      .setRoutingType(RoutingType.ANYCAST)
+      .setDurable(false)
+      .setAutoCreateAddress(true))
+
   def size: Long = calculateQueueSize(queueName)
 
   def createQueueConnectionFactory: QueueConnectionFactory = broker.createQueueConnectionFactory
   def createConnectionFactory: ConnectionFactory = broker.createConnectionFactory
 
   private def calculateQueueSize(qName: String): Long = {
-    import scala.collection.JavaConverters._
-    val destinationMap = broker.service.getRegionBroker.getDestinationMap().asScala
-    val dests = destinationMap.values.filter(_.getName == qName)
-    val counts = dests.map {
-      _.getDestinationStatistics.getMessages.getCount
-    }
-    counts.sum
+    val queue = broker.service.locateQueue(SimpleString.of(qName))
+    if (queue == null) 0L else queue.getMessageCount
   }
 
   def toSeq: Seq[String] = {

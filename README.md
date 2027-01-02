@@ -1,5 +1,7 @@
 # jms-testkit
-in-memory JMS library
+in-memory JMS library, backed by an embedded [Apache ActiveMQ Artemis](https://artemis.apache.org/) broker
+
+Requires Java 17 or later.
 
 
 # Scala build.sbt
@@ -69,7 +71,18 @@ QueueConnectionFactory connFactory = queue.createQueueConnectionFactory();
 
 # ActiveMQ Artemis
 
-- [Embedding Apache ActiveMQ Artemis](https://activemq.apache.org/components/artemis/documentation/2.0.0/embedding-activemq.html)
+Each `JmsBroker` is an embedded, non-persistent Artemis server reachable over an in-VM acceptor
+(`brokerUri` is `vm://<n>`). `JmsBroker.service` exposes the underlying
+`org.apache.activemq.artemis.core.server.ActiveMQServer`.
+
+Versions 1.x of jms-testkit used ActiveMQ Classic. Behavior differences to be aware of when upgrading:
+
+- `JmsBroker.service` is now an Artemis `ActiveMQServer` (previously a Classic `BrokerService`)
+- JNDI uses `org.apache.activemq.artemis.jndi.ActiveMQInitialContextFactory`
+- a client connection is counted by `clientConnectionCount` as soon as it is created, not when it is started
+- JMS exception messages come from Artemis (e.g. `AMQ219007: Cannot connect to server(s)...`)
+
+- [Embedding Apache ActiveMQ Artemis](https://artemis.apache.org/components/artemis/documentation/latest/embedding-activemq.html)
 
 
 # Related resources

@@ -55,9 +55,9 @@ class JmsTopicSpec extends AnyWordSpec with Matchers {
       topic.broker.isStarted shouldBe (false)
       topic.broker.isStopped shouldBe (true)
 
-      intercept[JMSException] { connFactory.createTopicConnection }.getMessage should startWith ("Could not create Transport")
-      intercept[JMSException] { tsession.createPublisher(t) }.getMessage should startWith ("The Session is closed")
-      intercept[JMSException] { sender.send(msg) }.getMessage should startWith ("The producer is closed")
+      intercept[JMSException] { connFactory.createTopicConnection }.getMessage should startWith ("AMQ219007: Cannot connect to server(s)")
+      intercept[JMSException] { tsession.createPublisher(t) }.getMessage should startWith ("AMQ219019: Session is closed")
+      intercept[JMSException] { sender.send(msg) }.getMessage should startWith ("AMQ219018: Producer is closed")
 
       intercept[IllegalStateException] { topic.createTopicConnectionFactory }.getMessage shouldBe "Broker is stopped"
     }

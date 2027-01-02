@@ -16,15 +16,18 @@ scalacOptions ++= {
       }
     }
 
-javacOptions ++= Seq("-source", "11", "-target", "11")
+javacOptions ++= Seq("-source", "17", "-target", "17")
 
 parallelExecution := true
 
-val activeMqVersion = "5.18.6"
+// run tests in a fresh JVM so embedded Artemis brokers never accumulate in the sbt server
+Test / fork := true
+
+val artemisVersion = "2.58.0"
 
 libraryDependencies ++= Seq(
-  "org.apache.activemq" % "activemq-broker"   % activeMqVersion,
-  "org.apache.activemq" % "activemq-client"   % activeMqVersion,
+  "org.apache.artemis" % "artemis-server"     % artemisVersion,
+  "org.apache.artemis" % "artemis-jms-client" % artemisVersion,
   "org.scalatest" %% "scalatest" % "3.2.20" % Test,
   "org.testng" % "testng" % "7.13.0" % Test,
   "com.google.guava" % "guava" % "33.7.2-jre" % Test,

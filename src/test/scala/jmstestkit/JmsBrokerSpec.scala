@@ -1,8 +1,7 @@
 package jmstestkit
 
 import javax.naming.Context
-import org.apache.activemq.broker.BrokerStoppedException
-import org.apache.activemq.jndi.ActiveMQInitialContextFactory
+import org.apache.activemq.artemis.jndi.ActiveMQInitialContextFactory
 
 import scala.util.Try
 import org.scalatest.matchers.should.Matchers
@@ -66,19 +65,17 @@ class JmsBrokerSpec extends AnyWordSpec with Matchers {
       val broker = JmsBroker()
       broker.clientConnectionCount shouldBe 0
       val connFactory = broker.createConnectionFactory
+      // Artemis connects when the JMS connection is created (not when it is started)
       val conn1 = connFactory.createConnection()
-      val conn2 = connFactory.createConnection()
-      conn1.start()
       broker.clientConnectionCount shouldBe 1
-      conn2.start()
+      val conn2 = connFactory.createConnection()
       broker.clientConnectionCount shouldBe 2
       conn1.close()
       broker.clientConnectionCount shouldBe 1
       conn2.close()
       broker.clientConnectionCount shouldBe 0
       broker.stop()
-      val ex = intercept[BrokerStoppedException] { broker.clientConnectionCount }
-      ex.getCause.getMessage shouldBe ("Stop invoked")
+      intercept[IllegalStateException] { broker.clientConnectionCount }.getMessage shouldBe "Broker is stopped"
     }
 
     "closeClientConnections" in {
